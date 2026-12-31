@@ -1,0 +1,9 @@
+# Video files
+*.mp4
+*.MP4
+
+# Audio files
+*.wav
+*.WAV
+*.mp3
+*.MP3

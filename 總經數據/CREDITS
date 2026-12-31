@@ -1,0 +1,9 @@
+# Third-party assets and tools
+
+- **Noto Sans TC** — Google Fonts (SIL Open Font License 1.1), subsetted and self-hosted in `fonts/`.
+  Source: https://fonts.google.com/noto/specimen/Noto+Sans+TC
+- **IBM Plex Mono** — IBM / Google Fonts (SIL Open Font License 1.1), self-hosted in `fonts/`.
+  Source: https://fonts.google.com/specimen/IBM+Plex+Mono
+- **Channel avatar (`avatar.jpg`)** — Provided by the user.
+- **Narration voice** — Microsoft Azure Neural TTS (`zh-TW-HsiaoChenNeural`) via `edge-tts`. Check Microsoft's terms for commercial use.
+- **Ambient bed** — Original procedural synthesis in `build/build_audio.py` using NumPy / SciPy and `core/audio/sfx.py`.

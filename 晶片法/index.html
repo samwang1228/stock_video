@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <title>晶片法 × 貿易休戰 × 稀土科普｜紹年股神</title>
+  <style>
+    @font-face {
+      font-family: "Noto Sans TC";
+      src: url("./fonts/noto-sans-tc-400.ttf") format("truetype");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "IBM Plex Mono";
+      src: url("./fonts/ibm-plex-mono-400.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "IBM Plex Mono";
+      src: url("./fonts/ibm-plex-mono-500.woff2") format("woff2");
+      font-weight: 500;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "IBM Plex Mono";
+      src: url("./fonts/ibm-plex-mono-600.woff2") format("woff2");
+      font-weight: 600;
+      font-style: normal;
+      font-display: block;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0F172A;
+    }
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="c" width="1920" height="1080"></canvas>
+  <script type="module">
+    import { createFilm } from './film.js';
+
+    const canvas = document.getElementById('c');
+    canvas.width = window.innerWidth || 1920;
+    canvas.height = window.innerHeight || 1080;
+
+    function loadAvatar() {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = './avatar.jpg';
+      });
+    }
+
+    async function init() {
+      const [avatarImg] = await Promise.all([
+        loadAvatar(),
+        document.fonts.load('400 24px "Noto Sans TC"'),
+        document.fonts.load('500 28px "Noto Sans TC"'),
+        document.fonts.load('700 42px "Noto Sans TC"'),
+        document.fonts.load('900 58px "Noto Sans TC"'),
+        document.fonts.load('400 16px "IBM Plex Mono"'),
+        document.fonts.load('500 18px "IBM Plex Mono"'),
+        document.fonts.load('600 22px "IBM Plex Mono"'),
+      ]);
+      await document.fonts.ready;
+
+      const film = createFilm(canvas, avatarImg);
+      window.DUR = film.dur;
+      window.EV = film.ev;
+      window.render = film.render;
+      window.render(0);
+      window.READY = true;
+    }
+
+    init();
+  </script>
+</body>
+</html>

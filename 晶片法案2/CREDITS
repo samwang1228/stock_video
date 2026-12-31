@@ -1,0 +1,10 @@
+# Third-party assets and tools
+
+- **Noto Sans TC** — Google Fonts (SIL Open Font License 1.1), self-hosted in `fonts/`.
+  Source: https://fonts.google.com/noto/specimen/Noto+Sans+TC
+- **IBM Plex Mono** — IBM / Google Fonts (SIL Open Font License 1.1), self-hosted in `fonts/`.
+  Source: https://fonts.google.com/specimen/IBM+Plex+Mono
+- **Channel avatar (`avatar.jpg`)** — Provided by the user (featured in reused Christmas Shorts outro `../片尾/聖誕節/final_output.mp4`).
+- **Narration voice** — Microsoft Azure Neural TTS (`zh-TW-HsiaoChenNeural`) via `edge-tts`. Check Microsoft's terms for commercial use.
+- **Background bed** — Original procedural low-freq tech pulse synthesized in `build/build_audio.py` using NumPy / SciPy and `core/audio/sfx.py`.
+- **Reused outro** — `../片尾/聖誕節/final_output.mp4` (original winter celesta motif synthesized locally).
