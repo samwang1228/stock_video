@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>yt-dlp 下載器 UI</title>
+  <style>
+    :root {
+      --bg: #0F172A;
+      --card: #162033;
+      --card-hi: #1E293B;
+      --inset: #0B1324;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --accent: #38BDF8;
+      --amber: #F59E0B;
+      --green: #34D399;
+      --red: #F43F5E;
+      --border: rgba(148, 163, 184, 0.18);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 28px 20px 60px;
+    }
+    .wrap { max-width: 880px; margin: 0 auto; }
+    header {
+      display: flex; align-items: baseline; justify-content: space-between;
+      border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 24px;
+    }
+    header h1 { margin: 0; font-size: 22px; letter-spacing: 0.02em; }
+    header span { color: var(--muted); font-size: 13px; font-family: ui-monospace, monospace; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px; margin-bottom: 18px;
+    }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+    input, select {
+      width: 100%; background: var(--inset); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 12px; font-size: 14px; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    .row { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; margin-top: 14px; }
+    .url-row { display: grid; gap: 10px; grid-template-columns: 1fr auto; }
+    button {
+      border: none; border-radius: 8px; padding: 10px 16px;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      transition: opacity .15s, transform .05s;
+    }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #0B1324; width: 100%; padding: 12px; margin-top: 18px; font-size: 15px; }
+    .btn-secondary { background: var(--card-hi); color: var(--text); border: 1px solid var(--border); white-space: nowrap; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .preview {
+      display: none; gap: 14px; align-items: center;
+      margin-top: 14px; padding: 12px; background: var(--inset);
+      border-radius: 8px; border: 1px solid var(--border);
+    }
+    .preview img { width: 144px; height: 81px; object-fit: cover; border-radius: 6px; background: #000; }
+    .preview .meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .error { color: var(--red); font-size: 13px; margin-top: 10px; white-space: pre-wrap; }
+    .section-title { font-size: 15px; margin: 0 0 12px; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
+    .job {
+      background: var(--inset); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px; margin-bottom: 10px;
+    }
+    .job-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 6px; }
+    .badge {
+      font-size: 11px; padding: 2px 8px; border-radius: 99px; font-weight: 600;
+      text-transform: uppercase;
+    }
+    .badge.running, .badge.queued { background: rgba(56,189,248,.18); color: var(--accent); }
+    .badge.done { background: rgba(52,211,153,.18); color: var(--green); }
+    .badge.error { background: rgba(244,63,94,.18); color: var(--red); }
+    .bar { height: 6px; background: var(--card-hi); border-radius: 99px; overflow: hidden; margin: 8px 0; }
+    .bar > div { height: 100%; background: var(--accent); transition: width .2s; }
+    .logs {
+      font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; color: var(--muted);
+      max-height: 110px; overflow-y: auto; white-space: pre-wrap; word-break: break-all;
+      margin: 6px 0 0; padding: 8px; background: #070D19; border-radius: 6px;
+    }
+    .file-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 10px 12px; background: var(--inset); border: 1px solid var(--border);
+      border-radius: 8px; margin-bottom: 8px; font-size: 13px;
+    }
+    .file-item a { color: var(--accent); text-decoration: none; font-weight: 600; white-space: nowrap; }
+    .file-item .sz { color: var(--muted); font-family: ui-monospace, monospace; font-size: 12px; margin-left: 8px; }
+    .empty { color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>yt-dlp 影片／音訊下載器</h1>
+      <span>127.0.0.1:8765</span>
+    </header>
+
+    <div class="card">
+      <label for="url">影片網址</label>
+      <div class="url-row">
+        <input id="url" type="text" placeholder="貼上 YouTube 或其他支援網站的網址" />
+        <button class="btn-secondary" id="btnInfo" type="button">取得資訊</button>
+      </div>
+
+      <div class="preview" id="preview">
+        <img id="pThumb" alt="" />
+        <div>
+          <div id="pTitle" style="font-weight:600;"></div>
+          <div class="meta" id="pMeta"></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="format">下載格式</label>
+          <select id="format">
+            <optgroup label="音訊">
+              <option value="mp3" selected>MP3（音訊）</option>
+              <option value="wav">WAV（無損音訊，適合語音克隆）</option>
+              <option value="m4a">M4A（音訊）</option>
+            </optgroup>
+            <optgroup label="影片">
+              <option value="mp4">MP4（影片）</option>
+              <option value="webm">WebM（影片）</option>
+              <option value="mkv">MKV（影片）</option>
+            </optgroup>
+          </select>
+        </div>
+        <div>
+          <label for="quality" id="qualityLabel">音質</label>
+          <select id="quality"></select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="start">開始時間（選填，留空 = 從頭）</label>
+          <input id="start" type="text" placeholder="例如 00:01:15 或 75" />
+        </div>
+        <div>
+          <label for="end">結束時間（選填，留空 = 到片尾）</label>
+          <input id="end" type="text" placeholder="例如 00:02:30 或 150" />
+        </div>
+      </div>
+      <div class="hint">兩個時間欄位都留空時，預設下載<strong>全片</strong>。</div>
+
+      <button class="btn-primary" id="btnDownload" type="button">開始下載</button>
+      <div class="error" id="errBox"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">下載任務</h2>
+      <div id="jobsList" class="empty">目前沒有任務</div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">
+        <span>已下載檔案</span>
+        <span id="dlDir" class="hint" style="margin:0; font-family:ui-monospace,monospace;"></span>
+      </h2>
+      <div id="filesList" class="empty">尚無檔案</div>
+    </div>
+  </div>
+
+  <script>
+    const AUDIO_FMTS = new Set(["mp3", "wav", "m4a"]);
+    const fmtEl = document.getElementById("format");
+    const qEl = document.getElementById("quality");
+    const qLabel = document.getElementById("qualityLabel");
+    const errBox = document.getElementById("errBox");
+
+    function updateQualityOptions(customHeights) {
+      const fmt = fmtEl.value;
+      qEl.innerHTML = "";
+      if (AUDIO_FMTS.has(fmt)) {
+        qLabel.textContent = "音質";
+        const opts = fmt === "wav"
+          ? [["best", "無損 PCM（WAV 預設）"]]
+          : [
+              ["0", "最佳音質（VBR 0）"],
+              ["320K", "320 kbps"],
+              ["192K", "192 kbps"],
+              ["128K", "128 kbps"],
+            ];
+        for (const [v, t] of opts) qEl.add(new Option(t, v));
+      } else {
+        qLabel.textContent = "畫質";
+        const base = [["best", "最高畫質（自動）"], ["2160", "2160p (4K)"], ["1440", "1440p (2K)"], ["1080", "1080p (Full HD)"], ["720", "720p (HD)"], ["480", "480p"], ["360", "360p"]];
+        for (const [v, t] of base) {
+          if (v !== "best" && customHeights && customHeights.length && !customHeights.some(h => h <= Number(v) && h >= Number(v) - 100)) {
+            // Keep standard options visible anyway
+          }
+          qEl.add(new Option(t, v));
+        }
+      }
+    }
+
+    fmtEl.addEventListener("change", () => updateQualityOptions());
+    updateQualityOptions();
+
+    function fmtSize(bytes) {
+      if (bytes >= 1024 ** 2) return (bytes / 1024 ** 2).toFixed(2) + " MB";
+      return (bytes / 1024).toFixed(1) + " KB";
+    }
+
+    document.getElementById("btnInfo").addEventListener("click", async () => {
+      errBox.textContent = "";
+      const url = document.getElementById("url").value.trim();
+      if (!url) { errBox.textContent = "請先貼上影片網址"; return; }
+      const btn = document.getElementById("btnInfo");
+      btn.disabled = true; btn.textContent = "讀取中…";
+      try {
+        const res = await fetch("/api/info", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "讀取失敗");
+        document.getElementById("preview").style.display = "flex";
+        document.getElementById("pThumb").src = data.thumbnail || "";
+        document.getElementById("pTitle").textContent = data.title || "(無標題)";
+        document.getElementById("pMeta").textContent =
+          `${data.uploader || ""} ｜ 時長：${data.duration_string || "未知"}` +
+          (data.heights?.length ? ` ｜ 最高畫質：${data.heights[0]}p` : "");
+      } catch (e) {
+        errBox.textContent = e.message;
+      } finally {
+        btn.disabled = false; btn.textContent = "取得資訊";
+      }
+    });
+
+    document.getElementById("btnDownload").addEventListener("click", async () => {
+      errBox.textContent = "";
+      const payload = {
+        url: document.getElementById("url").value.trim(),
+        format: fmtEl.value,
+        quality: qEl.value,
+        start: document.getElementById("start").value.trim(),
+        end: document.getElementById("end").value.trim(),
+      };
+      if (!payload.url) { errBox.textContent = "請先貼上影片網址"; return; }
+      const btn = document.getElementById("btnDownload");
+      btn.disabled = true;
+      try {
+        const res = await fetch("/api/download", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "無法建立下載任務");
+        refreshAll();
+      } catch (e) {
+        errBox.textContent = e.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    async function refreshJobs() {
+      const res = await fetch("/api/jobs");
+      const { jobs } = await res.json();
+      const box = document.getElementById("jobsList");
+      if (!jobs.length) { box.className = "empty"; box.textContent = "目前沒有任務"; return; }
+      box.className = "";
+      box.innerHTML = jobs.map(j => {
+        const tail = (j.logs || []).slice(-6).join("\n");
+        return `
+          <div class="job">
+            <div class="job-head">
+              <div><strong>${j.format.toUpperCase()}</strong> · ${j.quality} · 區間：${j.range}</div>
+              <span class="badge ${j.status}">${j.status}</span>
+            </div>
+            <div class="bar"><div style="width:${Math.min(100, j.progress || 0)}%"></div></div>
+            ${tail ? `<pre class="logs">${tail.replace(/</g, "&lt;")}</pre>` : ""}
+          </div>`;
+      }).join("");
+    }
+
+    async function refreshFiles() {
+      const res = await fetch("/api/files");
+      const { dir, files } = await res.json();
+      document.getElementById("dlDir").textContent = dir;
+      const box = document.getElementById("filesList");
+      if (!files.length) { box.className = "empty"; box.textContent = "尚無檔案"; return; }
+      box.className = "";
+      box.innerHTML = files.map(f => `
+        <div class="file-item">
+          <div style="overflow:hidden;text-overflow:ellipsis;">
+            <span>${f.name}</span>
+            <span class="sz">${fmtSize(f.size)}</span>
+          </div>
+          <a href="${f.url}" target="_blank" rel="noopener">開啟／下載</a>
+        </div>`).join("");
+    }
+
+    function refreshAll() { refreshJobs(); refreshFiles(); }
+    refreshAll();
+    setInterval(refreshAll, 1500);
+  </script>
+</body>
+</html>

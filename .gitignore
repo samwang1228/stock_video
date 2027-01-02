@@ -1,3 +1,6 @@
+# __pycache__
+__pycache__/
+
 # Video files
 *.mp4
 *.MP4
@@ -7,3 +10,11 @@
 *.WAV
 *.mp3
 *.MP3
+
+# Local virtual environments
+.venv-f5/
+
+# yt-dlp downloads
+downloads/
+
+

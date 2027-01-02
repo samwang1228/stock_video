@@ -1,0 +1,4 @@
+# kill port 8765
+sudo kill -9 $(lsof -t -i:8765)
+# look up port
+sudo lsof -iTCP -sTCP:LISTEN -n -P
